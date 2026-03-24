@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>ระบบเบิกเงิน</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    input, button, textarea { margin: 5px; padding: 6px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 15px; }
+    table, th, td { border: 1px solid #ccc; }
+    th, td { padding: 8px; text-align: center; }
+  </style>
+</head>
+<body>
+
+<h2>💰 ระบบบันทึกเบิกเงิน</h2>
+
+<input type="text" id="name" placeholder="รายการ">
+<input type="text" id="department" placeholder="แผนก">
+<input type="number" id="amount" placeholder="จำนวนเงิน"><br>
+
+<input type="text" id="docNo" placeholder="เลขที่ฎีกา"><br>
+
+<label>วันที่วางเบิก:</label>
+<input type="date" id="requestDate">
+<label>วันที่จ่ายเงิน:</label>
+<input type="date" id="payDate"><br>
+
+<textarea id="note" placeholder="หมายเหตุ"></textarea><br>
+
+<button onclick="saveDataForm()" id="saveBtn">เพิ่มรายการ</button>
+
+<h3>ยอดรวม: <span id="total">0</span> บาท</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>ลำดับ</th>
+      <th>เลขที่ฎีกา</th>
+      <th>รายการ</th>
+      <th>แผนก</th>
+      <th>จำนวนเงิน</th>
+      <th>วันที่วางเบิก</th>
+      <th>วันที่จ่ายเงิน</th>
+      <th>หมายเหตุ</th>
+      <th>จัดการ</th>
+    </tr>
+  </thead>
+  <tbody id="tableBody"></tbody>
+</table>
+
+<script>
+  let data = JSON.parse(localStorage.getItem("moneyData")) || [];
+  let editIndex = -1;
+
+  function saveStorage() {
+    localStorage.setItem("moneyData", JSON.stringify(data));
+  }
+
+  function render() {
+    const table = document.getElementById("tableBody");
+    table.innerHTML = "";
+    let total = 0;
+
+    data.forEach((item, index) => {
+      const row = table.insertRow();
+
+      row.insertCell(0).innerText = index + 1;
+      row.insertCell(1).innerText = item.docNo;
+      row.insertCell(2).innerText = item.name;
+      row.insertCell(3).innerText = item.department;
+      row.insertCell(4).innerText = item.amount;
+      row.insertCell(5).innerText = item.requestDate;
+      row.insertCell(6).innerText = item.payDate;
+      row.insertCell(7).innerText = item.note;
+
+      const actionCell = row.insertCell(8);
+
+      const editBtn = document.createElement("button");
+      editBtn.innerText = "แก้ไข";
+      editBtn.onclick = () => editData(index);
+
+      const delBtn = document.createElement("button");
+      delBtn.innerText = "ลบ";
+      delBtn.onclick = () => deleteData(index);
+
+      actionCell.appendChild(editBtn);
+      actionCell.appendChild(delBtn);
+
+      total += Number(item.amount);
+    });
+
+    document.getElementById("total").innerText = total;
+  }
+
+  function saveDataForm() {
+    const item = {
+      name: document.getElementById("name").value,
+      department: document.getElementById("department").value,
+      amount: document.getElementById("amount").value,
+      docNo: document.getElementById("docNo").value,
+      requestDate: document.getElementById("requestDate").value,
+      payDate: document.getElementById("payDate").value,
+      note: document.getElementById("note").value
+    };
+
+    if (!item.name || !item.department || !item.amount || !item.requestDate) {
+      alert("กรอกข้อมูลให้ครบ");
+      return;
+    }
+
+    if (editIndex === -1) {
+      data.push(item);
+    } else {
+      data[editIndex] = item;
+      editIndex = -1;
+      document.getElementById("saveBtn").innerText = "เพิ่มรายการ";
+    }
+
+    saveStorage();
+    render();
+    clearForm();
+  }
+
+  function editData(index) {
+    const item = data[index];
+
+    document.getElementById("name").value = item.name;
+    document.getElementById("department").value = item.department;
+    document.getElementById("amount").value = item.amount;
+    document.getElementById("docNo").value = item.docNo;
+    document.getElementById("requestDate").value = item.requestDate;
+    document.getElementById("payDate").value = item.payDate;
+    document.getElementById("note").value = item.note;
+
+    editIndex = index;
+    document.getElementById("saveBtn").innerText = "อัปเดต";
+  }
+
+  function deleteData(index) {
+    if (confirm("ลบรายการนี้?")) {
+      data.splice(index, 1);
+      saveStorage();
+      render();
+    }
+  }
+
+  function clearForm() {
+    document.getElementById("name").value = "";
+    document.getElementById("department").value = "";
+    document.getElementById("amount").value = "";
+    document.getElementById("docNo").value = "";
+    document.getElementById("requestDate").value = "";
+    document.getElementById("payDate").value = "";
+    document.getElementById("note").value = "";
+  }
+
+  render();
+</script>
+
+</body>
+</html>
